@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Geist, Great_Vibes, Playfair_Display } from "next/font/google";
+import Script from "next/script";
+import { ADSENSE_CLIENT, ADS_ENABLED, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -28,17 +30,20 @@ const fredoka = Fredoka({
   display: "swap",
 });
 
-const title = "New Year Photo Frame Maker";
+const title = `${SITE_NAME}: New Year Photo Frames`;
 const description =
   "Make a sparkling New Year photo card in seconds. Add your photo, pick a frame, write your wishes, then download it or share it on WhatsApp, Gmail and social media.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  // Lets Google AdSense match this site to the account.
+  other: { "google-adsense-account": ADSENSE_CLIENT },
   title: {
     default: `${title} · Create & share your New Year card`,
     template: `%s · ${title}`,
   },
   description,
-  applicationName: title,
+  applicationName: SITE_NAME,
   keywords: [
     "new year",
     "photo frame",
@@ -51,9 +56,11 @@ export const metadata: Metadata = {
     title,
     description,
     type: "website",
+    siteName: SITE_NAME,
+    url: "/",
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title,
     description,
   },
@@ -73,6 +80,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full overflow-x-hidden bg-night-950 font-sans text-white">
         {children}
+        {ADS_ENABLED && (
+          <Script
+            id="adsense-loader"
+            async
+            strategy="afterInteractive"
+            crossOrigin="anonymous"
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+          />
+        )}
       </body>
     </html>
   );
