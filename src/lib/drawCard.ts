@@ -6,6 +6,7 @@ import {
   type Rect,
 } from "./layout";
 import { hashString, mulberry32 } from "./prng";
+import { drawStickerShape } from "./stickers";
 import type { FontRole, Theme } from "./themes";
 import type {
   AspectId,
@@ -24,15 +25,21 @@ export interface FontFamilies {
   sans: string;
 }
 
-const EMOJI_FONT =
-  '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
-
 /** Visible width of the ring around the photo window. */
 const RING_WIDTH = 14;
 
 /* ------------------------------------------------------------------ */
 /* Small helpers                                                       */
 /* ------------------------------------------------------------------ */
+
+/**
+ * Removes emoji from card text. Emoji glyphs are drawn from the visitor's OS font
+ * (proprietary artwork that differs per device), so they never end up in a card.
+ * Stickers are the original-art alternative.
+ */
+export function cleanCardText(text: string): string {
+  return text.replace(/[\p{Extended_Pictographic}\uFE0F\u200D\u20E3]/gu, "").replace(/\s+/g, " ").trim();
+}
 
 function linear(
   ctx: Ctx,
@@ -404,7 +411,7 @@ function drawText(ctx: Ctx, input: BaseInput, layout: CardLayout) {
   ctx.textBaseline = "middle";
 
   // Greeting
-  const greeting = input.greeting.trim() || "Happy New Year";
+  const greeting = cleanCardText(input.greeting) || "Happy New Year";
   const gFamily = fontFamily(fonts, theme.greetingFont);
   const gWeight = theme.greetingFont === "playful" ? 700 : 400;
   const gFont = (s: number) => `${gWeight} ${s}px ${gFamily}`;
@@ -430,7 +437,7 @@ function drawText(ctx: Ctx, input: BaseInput, layout: CardLayout) {
   ctx.restore();
 
   // Year
-  const year = input.year.trim();
+  const year = cleanCardText(input.year);
   if (year) {
     const yFamily = fontFamily(fonts, theme.yearFont);
     const yFont = (s: number) => `900 ${s}px ${yFamily}`;
@@ -464,7 +471,7 @@ function drawText(ctx: Ctx, input: BaseInput, layout: CardLayout) {
   }
 
   // Message
-  const message = input.message.trim();
+  const message = cleanCardText(input.message);
   if (message) {
     const mFamily = fonts.serif;
     const mFont = (s: number) => `italic 500 ${s}px ${mFamily}`;
@@ -491,7 +498,7 @@ function drawText(ctx: Ctx, input: BaseInput, layout: CardLayout) {
   }
 
   // Name (signature)
-  const name = input.name.trim();
+  const name = cleanCardText(input.name);
   if (name) {
     const nFont = (s: number) => `400 ${s}px ${fonts.script}`;
     ctx.font = nFont(layout.nameSize);
@@ -610,13 +617,10 @@ export function drawSticker(ctx: Ctx, sticker: Sticker, width: number, height: n
   ctx.save();
   ctx.translate(sticker.x * width, sticker.y * height);
   ctx.rotate((sticker.rotation * Math.PI) / 180);
-  ctx.font = `${px}px ${EMOJI_FONT}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
   ctx.shadowColor = "rgba(0,0,0,0.35)";
   ctx.shadowBlur = px * 0.12;
   ctx.shadowOffsetY = px * 0.04;
-  ctx.fillText(sticker.emoji, 0, 0);
+  drawStickerShape(ctx, sticker.kind, px * 1.1);
   ctx.restore();
 }
 
@@ -649,9 +653,18 @@ export function drawDynamic(ctx: Ctx, base: CanvasImageSource, input: DynamicInp
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.globalAlpha = 0.9;
-    ctx.font = `${Math.min(box.w, box.h) * 0.2}px ${EMOJI_FONT}`;
-    ctx.fillText("📷", cx, cy - box.h * 0.08);
-    ctx.font = `600 ${Math.min(box.w, box.h) * 0.065}px ${input.fonts.sans}`;
+    const unit = Math.min(box.w, box.h);
+    // Simple drawn "+" badge instead of an emoji.
+    ctx.lineWidth = unit * 0.02;
+    ctx.strokeStyle = input.theme.text;
+    ctx.beginPath();
+    ctx.arc(cx, cy - box.h * 0.06, unit * 0.11, 0, Math.PI * 2);
+    ctx.moveTo(cx - unit * 0.05, cy - box.h * 0.06);
+    ctx.lineTo(cx + unit * 0.05, cy - box.h * 0.06);
+    ctx.moveTo(cx, cy - box.h * 0.06 - unit * 0.05);
+    ctx.lineTo(cx, cy - box.h * 0.06 + unit * 0.05);
+    ctx.stroke();
+    ctx.font = `600 ${unit * 0.065}px ${input.fonts.sans}`;
     ctx.fillText("Tap to add your photo", cx, cy + box.h * 0.12);
     ctx.globalAlpha = 0.45;
     ctx.setLineDash([22, 18]);

@@ -1,11 +1,12 @@
-import { STICKER_EMOJIS } from "@/lib/content";
+import { STICKERS, stickerLabel, type StickerKind } from "@/lib/stickers";
 import { MAX_STICKERS, STICKER_SIZE_MAX, STICKER_SIZE_MIN, type Sticker } from "@/lib/types";
+import StickerThumb from "../StickerThumb";
 import { Button, SectionTitle, Slider } from "../ui";
 
 interface Props {
   stickers: Sticker[];
   selected: Sticker | null;
-  onAdd: (emoji: string) => void;
+  onAdd: (kind: StickerKind) => void;
   onChange: (id: number, patch: Partial<Sticker>) => void;
   onRemove: (id: number) => void;
   onClear: () => void;
@@ -19,16 +20,17 @@ export default function StickerPanel({ stickers, selected, onAdd, onChange, onRe
       <div>
         <SectionTitle>Add stickers</SectionTitle>
         <div className="grid grid-cols-5 gap-2 sm:grid-cols-7" role="group" aria-label="Sticker picker">
-          {STICKER_EMOJIS.map((emoji) => (
+          {STICKERS.map(({ kind, label }) => (
             <button
-              key={emoji}
+              key={kind}
               type="button"
               disabled={full}
-              onClick={() => onAdd(emoji)}
-              aria-label={`Add ${emoji} sticker`}
-              className="grid aspect-square place-items-center rounded-xl border border-white/10 bg-white/[0.05] text-2xl transition hover:scale-110 hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-gold-300 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
+              onClick={() => onAdd(kind)}
+              aria-label={`Add ${label} sticker`}
+              title={label}
+              className="grid aspect-square place-items-center rounded-xl border border-white/10 bg-white/[0.05] transition hover:scale-110 hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-gold-300 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
             >
-              {emoji}
+              <StickerThumb kind={kind} />
             </button>
           ))}
         </div>
@@ -44,9 +46,8 @@ export default function StickerPanel({ stickers, selected, onAdd, onChange, onRe
         {selected ? (
           <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
             <div className="flex items-center gap-3">
-              <span className="text-3xl" aria-hidden="true">
-                {selected.emoji}
-              </span>
+              <StickerThumb kind={selected.kind} size={48} />
+              <span className="text-sm font-medium text-white/80">{stickerLabel(selected.kind)}</span>
               <Button variant="danger" className="ml-auto" onClick={() => onRemove(selected.id)}>
                 Delete
               </Button>

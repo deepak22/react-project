@@ -2,8 +2,6 @@ export interface SocialTarget {
   id: string;
   label: string;
   href: string;
-  /** Brand-ish background colour for the button. */
-  color: string;
   /** Opens in a new tab (everything except mailto:). */
   external: boolean;
 }
@@ -30,42 +28,36 @@ export function buildSocialTargets({ text, url, subject }: ShareCopy): SocialTar
       id: "whatsapp",
       label: "WhatsApp",
       href: `https://wa.me/?text=${both}`,
-      color: "#1fa855",
       external: true,
     },
     {
       id: "gmail",
       label: "Gmail",
       href: `https://mail.google.com/mail/?view=cm&fs=1&su=${s}&body=${both}`,
-      color: "#d93025",
       external: true,
     },
     {
       id: "email",
       label: "Email",
       href: `mailto:?subject=${s}&body=${both}`,
-      color: "#5b6478",
       external: false,
     },
     {
       id: "telegram",
       label: "Telegram",
       href: `https://t.me/share/url?url=${u}&text=${t}`,
-      color: "#229ed9",
       external: true,
     },
     {
       id: "facebook",
       label: "Facebook",
       href: `https://www.facebook.com/sharer/sharer.php?u=${u}&quote=${t}`,
-      color: "#1877f2",
       external: true,
     },
     {
       id: "x",
       label: "X",
       href: `https://twitter.com/intent/tweet?text=${t}&url=${u}`,
-      color: "#1c1c1f",
       external: true,
     },
   ];

@@ -98,6 +98,9 @@ export default function TextPanel({
           placeholder="Write something sparkly…"
           onChange={(e) => onMessage(e.target.value)}
         />
+        <p className="mt-2 text-xs text-white/40">
+          Emoji aren&apos;t printed in card text. Use the Stickers tab for decorations instead.
+        </p>
         <Button className="mt-3" onClick={onSurprise}>
           🎲 Surprise me
         </Button>

@@ -1,3 +1,5 @@
+import type { StickerKind } from "./stickers";
+
 export type AspectId = "square" | "portrait" | "story";
 export type ShapeId = "rounded" | "circle" | "arch" | "heart";
 export type ThemeId =
@@ -29,7 +31,7 @@ export interface PhotoTransform {
 
 export interface Sticker {
   id: number;
-  emoji: string;
+  kind: StickerKind;
   /** Centre, as a fraction of card width / height. */
   x: number;
   y: number;

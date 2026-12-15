@@ -24,46 +24,32 @@ interface Props {
 
 type Status = { kind: "ok" | "error"; text: string } | null;
 
-function SocialIcon({ id, color }: { id: string; color: string }) {
-  const common = { viewBox: "0 0 24 24", className: "size-6", "aria-hidden": true } as const;
-  switch (id) {
-    case "whatsapp":
-      return (
-        <svg {...common}>
-          <path fill="#fff" d="M12 2.8a9.2 9.2 0 0 0-7.9 13.9L3 21.2l4.6-1.2A9.2 9.2 0 1 0 12 2.8z" />
-          <circle cx="8.6" cy="12" r="1.15" fill={color} />
-          <circle cx="12" cy="12" r="1.15" fill={color} />
-          <circle cx="15.4" cy="12" r="1.15" fill={color} />
-        </svg>
-      );
-    case "gmail":
-    case "email":
-      return (
-        <svg {...common}>
-          <rect x="3" y="5" width="18" height="14" rx="2.5" fill="#fff" />
-          <path d="M4.5 7.5 12 13l7.5-5.5" fill="none" stroke={color} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case "telegram":
-      return (
-        <svg {...common}>
-          <path fill="#fff" d="M21 4.2 3.2 11.1c-.8.3-.8 1.4 0 1.7l4.4 1.5 1.7 5.2c.2.7 1.1.9 1.6.4l2.4-2.3 4.3 3.2c.6.4 1.4.1 1.6-.6L22.2 5.5c.2-.8-.5-1.6-1.2-1.3z" />
-          <path d="m8 14 9.6-6.3-7.4 7.6-.6 3.6z" fill={color} />
-        </svg>
-      );
-    case "facebook":
-      return (
-        <svg {...common}>
-          <path fill="#fff" d="M13.6 21.5v-8h2.7l.4-3.1h-3.1V8.5c0-.9.3-1.5 1.6-1.5h1.7V4.2c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.3H7.8v3.1h2.7v8h3.1z" />
-        </svg>
-      );
-    default:
-      return (
-        <svg {...common}>
-          <path d="M5.5 4.5 18.5 19.5M18.5 4.5 5.5 19.5" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" fill="none" />
-        </svg>
-      );
-  }
+/** Generic line icons (one per kind of action), deliberately not any brand's logo. */
+const ICON_PATHS: Record<string, string> = {
+  whatsapp: "M21 12a8 8 0 0 1-11.7 7L4 20l1.1-4.6A8 8 0 1 1 21 12z",
+  gmail: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm-1 1.5 9 6.5 9-6.5",
+  email: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm-1 1.5 9 6.5 9-6.5",
+  telegram: "M21.5 3 10 14M21.5 3 15 21l-4-7-7-4z",
+  facebook:
+    "M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM21 20v-2a4 4 0 0 0-3-3.9M15 2.1a4 4 0 0 1 0 7.8",
+  x: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
+};
+
+function SocialIcon({ id }: { id: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={ICON_PATHS[id] ?? ICON_PATHS.email} />
+    </svg>
+  );
 }
 
 export default function ShareDialog({ blob, url, filename, greeting, year, onClose }: Props) {
@@ -190,11 +176,8 @@ export default function ShareDialog({ blob, url, filename, greeting, year, onClo
                     {...(target.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] px-1 py-3 text-[0.7rem] font-medium text-white/85 transition hover:-translate-y-0.5 hover:bg-white/[0.1] focus-visible:outline-2 focus-visible:outline-gold-300"
                   >
-                    <span
-                      className="grid size-11 place-items-center rounded-full shadow-lg"
-                      style={{ backgroundColor: target.color }}
-                    >
-                      <SocialIcon id={target.id} color={target.color} />
+                    <span className="grid size-11 place-items-center rounded-full border border-gold-300/30 bg-gold-300/10 text-gold-200">
+                      <SocialIcon id={target.id} />
                     </span>
                     {target.label}
                   </a>

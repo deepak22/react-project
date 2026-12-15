@@ -13,6 +13,7 @@ import { useTargetYear } from "@/lib/clientTime";
 import { WISHES } from "@/lib/content";
 import { downloadBlob, exportCardToBlob } from "@/lib/exportCard";
 import { getLayout } from "@/lib/layout";
+import type { StickerKind } from "@/lib/stickers";
 import { loadPhoto } from "@/lib/photo";
 import {
   DEFAULT_TRANSFORM,
@@ -115,14 +116,22 @@ export default function FrameMaker() {
     setSelectedId((current) => (current === id ? null : current));
   }, []);
 
-  const addSticker = (emoji: string) => {
+  const addSticker = (kind: StickerKind) => {
     if (card.stickers.length >= MAX_STICKERS) return;
     const win = layout.window;
-    const slot = STICKER_SLOTS[card.stickers.length % STICKER_SLOTS.length];
+    const count = card.stickers.length;
+    const base = STICKER_SLOTS[count % STICKER_SLOTS.length];
+    // Each further lap around the corners moves inward so stickers don't stack.
+    const inward = Math.min(0.6, Math.floor(count / STICKER_SLOTS.length) * 0.22);
+    const slot = {
+      x: base.x + (0.5 - base.x) * inward,
+      y: base.y + (0.5 - base.y) * inward,
+      rotation: base.rotation,
+    };
     const id = nextStickerId.current++;
     const sticker: Sticker = {
       id,
-      emoji,
+      kind,
       x: (win.x + win.w * slot.x) / layout.width,
       y: (win.y + win.h * slot.y) / layout.height,
       size: 0.15,
